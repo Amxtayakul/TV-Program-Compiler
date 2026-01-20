@@ -1,0 +1,264 @@
+     1	      IDENTIFICATION DIVISION.							21JAN26 04:43:56  PAGE	  1
+     2	      PROGRAM-ID. PRACTICAL-EXAM.
+     3	      AUTHOR. JOSH L. SACULLES.
+     4	      DATE-WRITTEN. JAN 19, 2026.
+     5	      DATE-COMPILED. 21JAN26.
+     6	      SECURITY. PRESENTED TO DOC. FABREGAS.
+     7	      REMARKS. DEPTAL FINALS BATCH 1.
+     8
+     9	      ENVIRONMENT DIVISION.
+    10	      CONFIGURATION SECTION.
+    11	      SOURCE-COMPUTER. WINDOWS-11-PC.
+    12	      OBJECT-COMPUTER. WINDOWS-11-PC.
+    13
+    14	      INPUT-OUTPUT SECTION.
+    15	      FILE-CONTROL.
+    16            SELECT INFILE ASSIGN TO 'C:\COBOL\SACLES.TXT'.
+    17
+    18	      DATA DIVISION.
+    19	      FILE SECTION.
+    20
+    21	      FD  INFILE.
+    22	      01  INREC.
+    23		  05 IN-MCODE PIC 9(2).
+    24		  05 IN-SCODE PIC 9(1).
+    25		  05 IN-TCODE PIC 9(1).
+    26		  05 IN-VIEW  PIC 9(6).
+    27
+    28	      WORKING-STORAGE SECTION.
+    29        01  EOF-FLAG PIC X VALUE 'N'.
+    30        01  ANS PIC X VALUE 'Y'.
+    31	      01  SCODE PIC 9(1) VALUE ZERO.
+    32	      01  NAMES PIC X(25) VALUE SPACES.
+    33	      01  MCODE PIC 9(2) VALUE ZERO.
+    34	      01  MNAME PIC X(12) VALUE SPACES.
+    35	      01  TCODE PIC 9(1) VALUE ZERO.
+    36	      01  AIR PIC X(12) VALUE SPACES.
+    37	      01  VIEW PIC 9(6) VALUE ZERO.
+    38	      01  TOTAL-VIEW PIC 9(8) VALUE ZERO.
+    39	      01  RECORD-COUNT PIC 999 VALUE ZERO.
+    40
+    41	      01  HDG.
+    42		  05 FILLER PIC X(22) VALUE SPACES.
+    43		  05 FILLER PIC X(36)
+    44            VALUE "Television's Leading Primetime Shows".
+    45		  05 FILLER PIC X(22) VALUE SPACES.
+    46
+    47	      01  HDG1.
+    48		  05 FILLER PIC X(27) VALUE SPACES.
+    49		  05 FILLER PIC X(23)
+    50            VALUE "ABS-CBN and GMA Network".
+    51		  05 FILLER PIC X(28) VALUE SPACES.
+    52
+    53	      01  HDG2.
+    54		  05 FILLER PIC X(24) VALUE SPACES.
+    55		  05 FILLER PIC X(31)
+    56            VALUE "January - December, 2025 Survey".
+    57		  05 FILLER PIC X(25) VALUE SPACES.
+    58
+    59	      01  COLHDG.
+    60		  05 FILLER PIC X(11) VALUE SPACES.    61            05 FILLER PIC X(10) VALUE "Month Name".                               21JAN26 04:43:56  PAGE    2
+    62		  05 FILLER PIC X(17) VALUE SPACES.
+    63            05 FILLER PIC X(7) VALUE "TV Show".
+    64		  05 FILLER PIC X(11) VALUE SPACES.
+    65            05 FILLER PIC X(18) VALUE "No. of Televiewers".
+    66		  05 FILLER PIC X(6) VALUE SPACES.
+    67
+    68	      01  TVDATA.
+    69		  05 FILLER PIC X(9) VALUE SPACES.
+    70		  05 OUT-MNAME PIC X(12).
+    71		  05 FILLER PIC X(13) VALUE SPACES.
+    72		  05 OUT-NAMES PIC X(25).
+    73		  05 FILLER PIC X(5) VALUE SPACES.
+    74		  05 OUT-VIEW PIC Z,ZZZ,ZZ9.
+    75		  05 FILLER PIC X(5) VALUE SPACES.
+    76
+    77	      01  TOTAL-LINE.
+    78		  05 FILLER PIC X(40) VALUE SPACES.
+    79            05 FILLER PIC X(15) VALUE "TOTAL VIEWERS: ".
+    80		  05 OUT-TOTAL PIC ZZ,ZZZ,ZZ9.
+    81
+    82	      SCREEN SECTION.
+    83	      01  CLRSCR.
+    84		  05 BLANK SCREEN.
+    85
+    86	      PROCEDURE DIVISION.
+    87
+    88	      MAIN-RTN.
+    89		  DISPLAY CLRSCR.
+    90		  OPEN OUTPUT INFILE.
+    91		  PERFORM PROCESS-RTN THRU PROCESS-END
+    92            UNTIL ANS = 'N' OR ANS = 'n'.
+    93		  CLOSE INFILE.
+    94
+    95		  PERFORM DISPLAY-REPORT.
+    96		  STOP RUN.
+    97
+    98	      PROCESS-RTN.
+    99		  DISPLAY CLRSCR.
+   100		  DISPLAY HDG LINE 1.
+   101		  DISPLAY HDG1 LINE 2.
+   102		  DISPLAY HDG2 LINE 3.
+   103
+   104		  MOVE ZERO TO SCODE.
+   105            DISPLAY (5, 2) "Show Code: ".
+   106		  PERFORM UNTIL SCODE < 5 AND SCODE > 0 THEN
+   107		     ACCEPT (5, 40) SCODE
+   108		  END-PERFORM.
+   109            DISPLAY (6, 2) "Name of the Show: ".
+   110		  PERFORM GET-SHOW-NAME.
+   111		  DISPLAY (6, 40) NAMES.
+   112
+   113		  MOVE ZERO TO MCODE.
+   114            DISPLAY (7, 2) "Month Code (1-12): ".
+   115		  PERFORM UNTIL MCODE < 13 AND MCODE > 0
+   116		     ACCEPT (7, 40) MCODE
+   117		  END-PERFORM.
+   118            DISPLAY (8, 2) "Month: ".
+   119		  PERFORM GET-MONTH-NAME.
+   120		  DISPLAY (8, 40) MNAME.   121											21JAN26 04:43:56  PAGE	  3
+   122		  MOVE ZERO TO TCODE.
+   123            DISPLAY (9, 2) "Time Code: ".
+   124		  PERFORM UNTIL TCODE > 0 AND TCODE < 3
+   125		     ACCEPT (9, 40) TCODE
+   126		  END-PERFORM.
+   127            DISPLAY (10, 2) "Air Time: ".
+   128		  IF TCODE = 1 THEN
+   129               MOVE "1200-230PM" TO AIR
+   130		  ELSE
+   131               MOVE "800-1000PM" TO AIR
+   132		  END-IF.
+   133		  DISPLAY (10, 40) AIR.
+   134
+   135            DISPLAY (11, 2) "Number of Televiewers: ".
+   136		  ACCEPT (11, 40) VIEW.
+   137
+   138		  MOVE MCODE TO IN-MCODE.
+   139		  MOVE SCODE TO IN-SCODE.
+   140		  MOVE TCODE TO IN-TCODE.
+   141		  MOVE VIEW TO IN-VIEW.
+   142		  WRITE INREC.
+   143
+   144            DISPLAY (12, 2) "Another entry? (Y/N): ".
+   145		  ACCEPT (12, 40) ANS.
+   146
+   147	      PROCESS-END.
+   148		  EXIT.
+   149
+   150	      GET-MONTH-NAME.
+   151		  EVALUATE MCODE
+   152               WHEN 1 MOVE "January" TO MNAME
+   153               WHEN 2 MOVE "February" TO MNAME
+   154               WHEN 3 MOVE "March" TO MNAME
+   155               WHEN 4 MOVE "April" TO MNAME
+   156               WHEN 5 MOVE "May" TO MNAME
+   157               WHEN 6 MOVE "June" TO MNAME
+   158               WHEN 7 MOVE "July" TO MNAME
+   159               WHEN 8 MOVE "August" TO MNAME
+   160               WHEN 9 MOVE "September" TO MNAME
+   161               WHEN 10 MOVE "October" TO MNAME
+   162               WHEN 11 MOVE "November" TO MNAME
+   163               WHEN 12 MOVE "December" TO MNAME
+   164		  END-EVALUATE.
+   165
+   166	      GET-SHOW-NAME.
+   167		  EVALUATE SCODE
+   168               WHEN 1 MOVE "Eat Bulaga" TO NAMES
+   169               WHEN 2 MOVE "Its Showtime" TO NAMES
+   170               WHEN 3 MOVE "PBB" TO NAMES
+   171               WHEN 4 MOVE "Probinsyano" TO NAMES
+   172		  END-EVALUATE.
+   173
+   174	      DISPLAY-REPORT.
+   175		  DISPLAY CLRSCR.
+   176		  DISPLAY HDG.
+   177		  DISPLAY HDG1.
+   178		  DISPLAY HDG2.
+   179            DISPLAY " ".
+   180		  DISPLAY COLHDG.   181            DISPLAY " ".                                                          21JAN26 04:43:56  PAGE    4
+   182
+   183		  OPEN INPUT INFILE.
+   184            MOVE 'N' TO EOF-FLAG.
+   185            PERFORM READ-AND-DISPLAY UNTIL EOF-FLAG = 'Y'.
+   186
+   187            DISPLAY " ".
+   188		  MOVE TOTAL-VIEW TO OUT-TOTAL.
+   189		  DISPLAY TOTAL-LINE.
+   190		  CLOSE INFILE.
+   191
+   192	      READ-AND-DISPLAY.
+   193		  READ INFILE
+   194               AT END MOVE 'Y' TO EOF-FLAG
+   195		     NOT AT END PERFORM DISPLAY-RECORD
+   196		  END-READ.
+   197
+   198	      DISPLAY-RECORD.
+   199		  MOVE IN-MCODE TO MCODE.
+   200		  PERFORM GET-MONTH-NAME.
+   201		  MOVE MNAME TO OUT-MNAME.
+   202
+   203		  MOVE IN-SCODE TO SCODE.
+   204		  PERFORM GET-SHOW-NAME.
+   205		  MOVE NAMES TO OUT-NAMES.
+   206
+   207		  MOVE IN-VIEW TO VIEW.
+   208		  MOVE VIEW TO OUT-VIEW.
+   209
+   210		  ADD VIEW TO TOTAL-VIEW.
+   211		  ADD 1 TO RECORD-COUNT.
+   212
+   213		  DISPLAY TVDATA.Realia COBOL Version 4.000   SN: 01-07732  C:COBEXAM.COB				21JAN26 04:43:56  PAGE	  5
+
+
+
+				    Segment Table
+			Segment    Number     Length	    Name
+
+			  C00	     05        0B12	 PRACTICAL$EXAM$C00
+			  D00	     06        04D3	 PRACTICAL$EXAM$D00
+
+
+			Realia COBOL Compiler Version Information
+
+			      Pass 1	 Version 4.059
+			      Pass 1a	 Version 4.025
+			      Pass 2	 Version 4.059
+			      Pass 2a	 Version 4.024
+			      Pass 3	 Version 4.083
+			      Pass 4	 Version 4.028
+
+
+			Compilation Directives in Effect
+
+				    COMP-4
+				    NODCHK
+				      OPT
+				    NOCALL
+				    NOSUBCHK
+				      STRCHK
+				      ANSITRUNC
+				    NOSMALLCOMP
+				    NODCALL
+				    NODIVZERO
+				    NOEPDCALL
+				      APOST
+				      ASCII
+				      STATABORT
+				      MOVELINK
+				    NOBLL4K
+				      ARGCHK
+				      UPLOW
+				      WRITEAFTER
+				      SOSI
+				      DIALECT-REALIA4
+
+				    ERROR LEVEL LIMIT: W
+
+			Source lines compiled:	     213
+			Compilation time (mm:ss.hh):  0:01.37
+			Compilation speed (lines/minute):  9328
+
+			Compilation date (yy/mm/dd): 26/01/21
+			     Time of day (hh:mm:ss): 04:43:57
+
+			Source length in LST file:000007406
